@@ -8,14 +8,33 @@
     <string name="text_language">Language</string>
     <string name="text_popularity">Popularity</string>
     <string name="text_overview">Overview</string>
+    <string name="text_bahasa_indonesia">Bahasa Indonesia</string>
+    <string name="text_english">English</string>
     <!--end of others-->
 
     <!--toolbar-->
     <string name="toolbar_main">New</string>
+    <string name="toolbar_setting_language">Change Language</string>
     <!--end of toolbar-->
 
     <!--tab-->
     <string name="tab_movie">Movie</string>
     <string name="tab_tv">Tv</string>
     <!--end of tab-->
+
+    <!--tv categories-->
+    <string name="category_popular">Popular</string>
+    <string name="category_new">New</string>
+    <string name="category_rating">Highest Rating</string>
+    <string name="menu_change_language">Change Language</string>
+    <!--end of tv categories-->
+
+    <!--language-->
+    <string name="language_english">en</string>
+    <string name="language_indonesian">in</string>
+    <!--end of language-->
+
+    <!--button-->
+    <string name="btn_simpan">Simpan</string>
+    <!--text button-->
 </resources>
