@@ -26,10 +26,7 @@ class DetailActivity: AppCompatActivity(), DetailActionListener {
 
     companion object{
         fun startActivity(context: Activity, data: Result, type: Int, requestCode: Int){
-            val intent = Intent(context, DetailActivity::class.java)
-                .putExtra(Const.EXTRA_DETAIL, data)
-                .putExtra(Const.EXTRA_TYPE, type)
-            context.startActivityForResult(intent, requestCode)
+            DetailActivityV2.startActivity(context, data, type, requestCode)
         }
     }
 
