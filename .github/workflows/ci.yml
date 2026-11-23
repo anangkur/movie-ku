@@ -40,10 +40,13 @@ jobs:
 
       - name: Install the SDK platform the build compiles against
         run: |
-          # The runner image ships the SDK and cmdline-tools; only the platform this build
-          # compiles against (API 37, minor 2) has to be added.
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platforms;android-37.2" "build-tools;36.0.0"
+          # The runner image ships the SDK but not cmdline-tools on PATH; only the platform this
+          # build compiles against (API 37, minor 2) has to be added.
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER="$(ls -d "${SDK}"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)"
+          echo "Using ${SDKMANAGER} for ${SDK}"
+          yes | "${SDKMANAGER}" --licenses > /dev/null
+          "${SDKMANAGER}" --install "platforms;android-37.2" "build-tools;36.0.0"
 
       - name: Configure the build key
         run: |
