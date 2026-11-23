@@ -175,18 +175,15 @@ is in [CONTRIBUTING.md → Setup](CONTRIBUTING.md#setup) and
 
 ## How to debug
 
-- **Logcat** — `adb logcat --pid=$(adb shell pidof -s com.anangkur.movieku)`.
-- **Network** — open the Chucker notification in a debug build to read every request and response,
-  TMDB calls and payloads included. Release builds ship the Chucker no-op artifact, so no traffic is
-  recorded there.
-- **Empty lists** — an invalid or unset `TMDB_API_KEY` shows the error state in each section; check
-  the key before chasing the network layer.
-- **Without a device** — the ViewModel tests under `app/src/test/` run on the JVM
-  (`./gradlew :app:testDebugUnitTest`) against a mocked `Repository`, so a screen's state logic can
-  be exercised with no emulator.
+Four techniques cover almost everything in this app: read the device log for the running process;
+open the Chucker notification in a **debug** build to inspect every TMDB request and response (release
+builds ship the Chucker no-op artifact, so nothing is recorded there); check `TMDB_API_KEY` first when
+a section renders its error state, since a rejected key looks like an empty list and not an exception;
+and exercise a screen's state logic on the JVM through the `ViewModel` tests under `app/src/test/`,
+which mock the `Repository` and need no device.
 
-Layout Inspector, the Room Database Inspector, the alarm dump and the Firebase push check are in
-[CONTRIBUTING.md](CONTRIBUTING.md#debugging).
+The commands, plus Layout Inspector, the Room Database Inspector, the alarm dump and the Firebase push
+check, are in [CONTRIBUTING.md → Debugging](CONTRIBUTING.md#debugging).
 
 ## How to contribute
 
