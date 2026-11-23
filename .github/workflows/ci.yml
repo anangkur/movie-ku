@@ -38,11 +38,12 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install the SDK platform the build compiles against
-        run: sdkmanager --install "platforms;android-37.2" "build-tools;36.0.0"
+        run: |
+          # The runner image ships the SDK and cmdline-tools; only the platform this build
+          # compiles against (API 37, minor 2) has to be added.
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-37.2" "build-tools;36.0.0"
 
       - name: Configure the build key
         run: |
