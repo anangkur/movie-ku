@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/anangkur/movie-ku/security/advisories/new
+    about: Report privately. Never open a public issue for a security problem.
+  - name: Setup and build questions
+    url: https://github.com/anangkur/movie-ku/blob/master/CONTRIBUTING.md
+    about: Setup, build and debugging instructions live in CONTRIBUTING.md.

@@ -1,0 +1,67 @@
+name: Bug report
+description: Something in the app does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not paste your TMDB API key, `google-services.json`
+        contents, or account credentials — redact them.
+
+        Security problem? Stop and read [SECURITY.md](../blob/master/SECURITY.md) instead;
+        do not file a public issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The actual behaviour, including any error message shown in the app.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected instead
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the app on the Movies tab
+        2. Tap "Popular" -> a detail screen
+        3. Tap the heart
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: App version / commit
+      description: The version from the app, or the commit SHA you built from.
+      placeholder: "1.1.1 (abc1234)"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: "Pixel 7, Android 16"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logcat output
+      description: Relevant lines only. Redact anything personal.
+      render: shell
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirms
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This report contains no API keys, Firebase config, or personal data.
+          required: true
