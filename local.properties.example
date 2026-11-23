@@ -1,0 +1,9 @@
+# Copy this file to local.properties (which is gitignored) and fill it in.
+#
+# sdk.dir is normally written by Android Studio when it opens the project.
+# sdk.dir=/path/to/Android/sdk
+
+# TMDB API key - https://www.themoviedb.org/settings/api
+# Required: the build stops with an explanatory error when this is missing.
+# It can also be supplied as -PTMDB_API_KEY=... or as the TMDB_API_KEY env var.
+TMDB_API_KEY=

@@ -30,7 +30,7 @@ class SearchViewModel(application: Application, private val repository: Reposito
                 movieLive.value = data
             }
             override fun onFailed(errorMessage: String?) {
-                showErrorGetMovie.value = errorMessage
+                showErrorGetMovie.value = errorMessage ?: ""
             }
         })
     }
@@ -47,7 +47,7 @@ class SearchViewModel(application: Application, private val repository: Reposito
                 tvLive.value = data
             }
             override fun onFailed(errorMessage: String?) {
-                showErrorGetTv.value = errorMessage
+                showErrorGetTv.value = errorMessage ?: ""
             }
         })
     }

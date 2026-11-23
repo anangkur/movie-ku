@@ -48,7 +48,7 @@ class MainViewModel(application: Application, val repository: Repository): Andro
                 tvPopularLive.value = data
             }
             override fun onFailed(errorMessage: String?) {
-                showErrorPopular.value = errorMessage
+                showErrorPopular.value = errorMessage ?: ""
             }
         })
     }
@@ -65,7 +65,7 @@ class MainViewModel(application: Application, val repository: Repository): Andro
                 tvNewLive.value = data
             }
             override fun onFailed(errorMessage: String?) {
-                showErrorNew.value = errorMessage
+                showErrorNew.value = errorMessage ?: ""
             }
         })
     }
@@ -82,7 +82,7 @@ class MainViewModel(application: Application, val repository: Repository): Andro
                 tvRatingLive.value = data
             }
             override fun onFailed(errorMessage: String?) {
-                showErrorRating.value = errorMessage
+                showErrorRating.value = errorMessage ?: ""
             }
         })
     }
@@ -99,7 +99,7 @@ class MainViewModel(application: Application, val repository: Repository): Andro
                 horizontalDataLive.value = data
             }
             override fun onFailed(errorMessage: String?) {
-                showErrorHorizontalLive.value = errorMessage
+                showErrorHorizontalLive.value = errorMessage ?: ""
             }
         })
     }
@@ -116,7 +116,7 @@ class MainViewModel(application: Application, val repository: Repository): Andro
                 verticalLiveData.value = data
             }
             override fun onFailed(errorMessage: String?) {
-                showErrorVerticalLive.value = errorMessage
+                showErrorVerticalLive.value = errorMessage ?: ""
             }
         })
     }
@@ -133,7 +133,7 @@ class MainViewModel(application: Application, val repository: Repository): Andro
                 sliderDataLive.value = data
             }
             override fun onFailed(errorMessage: String?) {
-                showErrorSliderLive.value = errorMessage
+                showErrorSliderLive.value = errorMessage ?: ""
             }
         })
     }
@@ -145,7 +145,7 @@ class MainViewModel(application: Application, val repository: Repository): Andro
     fun loadFirebaseMessagingToken(){
         repository.loadFirebaseMessagingToken(object: DataSource.PreferencesCallback{
             override fun onSuccess(data: String?) {
-                firebaseToken.value = data
+                firebaseToken.value = data ?: ""
             }
         })
     }

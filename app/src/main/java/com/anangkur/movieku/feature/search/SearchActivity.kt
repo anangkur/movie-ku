@@ -6,7 +6,7 @@ import android.graphics.drawable.Drawable
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.ViewModelProviders
+import androidx.lifecycle.ViewModelProvider
 import androidx.viewpager.widget.ViewPager
 import com.anangkur.movieku.R
 import com.anangkur.movieku.feature.custom.TabAdapter
@@ -89,7 +89,7 @@ class SearchActivity : AppCompatActivity() {
     }
 
     private fun setupViewModel(){
-        viewModel = ViewModelProviders.of(this, ViewModelFactory.getInstance(application)).get(SearchViewModel::class.java)
+        viewModel = ViewModelProvider(this, ViewModelFactory.getInstance(application)).get(SearchViewModel::class.java)
         viewModel.apply {}
     }
 

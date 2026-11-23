@@ -1,0 +1,53 @@
+name: Feature request
+description: Propose a change or a new capability.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open this before writing code — scope is agreed here first, so the pull request does not
+        have to be renegotiated in review.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do that the app makes hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should happen instead. Sketches or screenshots welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Movies list
+        - TV shows list
+        - Detail screen
+        - Search
+        - Favourites / Room storage
+        - Notifications and reminders
+        - Home-screen widget
+        - Companion app / content provider
+        - Build, tooling or docs
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirms
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true

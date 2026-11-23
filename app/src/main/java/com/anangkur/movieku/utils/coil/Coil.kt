@@ -175,7 +175,7 @@ private fun ImageResult.toResult(request: Any): ImageLoadState = when (this) {
         ImageLoadState.Success(
             result = DrawablePainter(drawable),
             request = request,
-            source = metadata.dataSource.toDataSource()
+            source = dataSource.toDataSource()
         )
     }
     is coil.request.ErrorResult -> {

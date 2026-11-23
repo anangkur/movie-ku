@@ -5,7 +5,7 @@ import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.ViewModelProviders
+import androidx.lifecycle.ViewModelProvider
 import com.anangkur.movieku.R
 import com.anangkur.movieku.notification.AlarmReceiver
 import com.anangkur.movieku.utils.Const
@@ -41,7 +41,7 @@ class NotificationSettingActivity : AppCompatActivity() {
     }
 
     fun setupViewModel(){
-        viewModel = ViewModelProviders.of(this, ViewModelFactory.getInstance(application)).get(NotifiationSettingViewModel::class.java)
+        viewModel = ViewModelProvider(this, ViewModelFactory.getInstance(application)).get(NotifiationSettingViewModel::class.java)
 
         viewModel.apply {
             alarmStateDailyLive.observe(this@NotificationSettingActivity) {

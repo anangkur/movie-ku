@@ -3,13 +3,14 @@ package com.anangkur.movieku.feature.detail
 import android.app.Activity
 import android.content.Intent
 import android.content.res.ColorStateList
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Menu
 import android.view.MenuItem
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.ViewModelProviders
+import androidx.lifecycle.ViewModelProvider
 import com.anangkur.movieku.BuildConfig.baseImageUrl
 import com.anangkur.movieku.R
 import com.anangkur.movieku.data.model.Result
@@ -36,6 +37,13 @@ class DetailActivity: AppCompatActivity(), DetailActionListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(ActivityDetailBinding.inflate(layoutInflater).also { binding = it }.root)
+        // onBackPressed() is not called for gesture navigation since API 33; the dispatcher is.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                setResult(Const.resultCodeDetail)
+                finish()
+            }
+        })
     }
 
     override fun onStart() {
@@ -61,11 +69,6 @@ class DetailActivity: AppCompatActivity(), DetailActionListener {
         return true
     }
 
-    override fun onBackPressed() {
-        setResult(Const.resultCodeDetail)
-        super.onBackPressed()
-    }
-
     private fun setupToolbar(){
         setSupportActionBar(binding.toolbar)
         supportActionBar?.title = ""
@@ -74,7 +77,7 @@ class DetailActivity: AppCompatActivity(), DetailActionListener {
     }
 
     private fun setupViewModel(){
-        detailViewModel = ViewModelProviders.of(this, ViewModelFactory.getInstance(application)).get(DetailViewModel::class.java)
+        detailViewModel = ViewModelProvider(this, ViewModelFactory.getInstance(application)).get(DetailViewModel::class.java)
         detailViewModel.apply {
             resultLive.observe(this@DetailActivity) {
                 result = it

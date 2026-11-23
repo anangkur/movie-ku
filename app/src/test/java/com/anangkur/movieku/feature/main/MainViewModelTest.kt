@@ -9,12 +9,11 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.Rule
 import com.anangkur.movieku.BuildConfig.*
-import com.anangkur.movieku.argumentCaptor
-import com.anangkur.movieku.data.local.LocalDataSource
-import com.anangkur.movieku.data.local.SharedPreferenceHelper
-import com.anangkur.movieku.data.remote.RemoteDataSource
-import com.nhaarman.mockitokotlin2.mock
-import com.nhaarman.mockitokotlin2.verify
+import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.capture
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
 
 class MainViewModelTest {
 
@@ -28,7 +27,8 @@ class MainViewModelTest {
     fun setupViewModel(){
         application = mock()
         context = mock()
-        repository = Repository(LocalDataSource(SharedPreferenceHelper(context), context), RemoteDataSource)
+        // The repository is the collaborator under verification, so it must be a mock.
+        repository = mock()
         viewModel = MainViewModel(application, repository)
     }
 
@@ -37,7 +37,7 @@ class MainViewModelTest {
         with(viewModel){
             getTvPopular(1)
             argumentCaptor<DataSource.GetDataCallback>().apply {
-                verify(repository).getData(1, tvUrl, popularUrl, capture())
+                verify(repository).getData(eq(1), eq(tvUrl), eq(popularUrl), capture())
             }
         }
     }

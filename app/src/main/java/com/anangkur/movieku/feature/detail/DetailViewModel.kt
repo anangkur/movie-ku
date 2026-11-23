@@ -42,7 +42,7 @@ class DetailViewModel(application: Application, private val repository: Reposito
                 successDeleteResult.value = true
             }
             override fun onFailed(errorMessage: String?) {
-                errorMessageLive.value = errorMessage
+                errorMessageLive.value = errorMessage ?: ""
             }
         })
         result = data
@@ -60,7 +60,7 @@ class DetailViewModel(application: Application, private val repository: Reposito
                 successInsertResult.value = true
             }
             override fun onFailed(errorMessage: String?) {
-                errorMessageLive.value = errorMessage
+                errorMessageLive.value = errorMessage ?: ""
             }
         })
     }
@@ -79,7 +79,7 @@ class DetailViewModel(application: Application, private val repository: Reposito
                 }
             }
             override fun onFailed(errorMessage: String?) {
-                errorMessageLive.value = errorMessage
+                errorMessageLive.value = errorMessage ?: ""
             }
         })
     }

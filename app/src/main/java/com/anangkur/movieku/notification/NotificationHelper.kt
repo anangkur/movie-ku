@@ -86,7 +86,7 @@ class NotificationHelper(private val context: Context){
             .setSmallIcon(R.drawable.ic_movie_filter_white_24dp)
             .setLargeIcon(image)
             .setStyle(NotificationCompat.BigPictureStyle()
-                .bigLargeIcon(null)
+                .bigLargeIcon(null as Bitmap?)
                 .bigPicture(image))
             .setContentTitle(title)
             .setContentText(message)
