@@ -44,6 +44,6 @@ sonarqube {
         property "sonar.sources", "src/main/java"
         property "sonar.projectKey", "com.anangkur.madesubmission1"
         property "sonar.host.url", "http://localhost:9000"
-        property "sonar.login", "REDACTEDb"
+        property "sonar.login", System.getenv("SONAR_TOKEN") ?: ""
     }
 }

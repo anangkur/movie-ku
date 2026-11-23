@@ -3,6 +3,23 @@ apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-kapt'
 apply plugin: 'kotlin-parcelize'
 
+// TMDB API key is configuration, never source. Resolution order:
+// -PTMDB_API_KEY, TMDB_API_KEY in local.properties, then the TMDB_API_KEY env var.
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+def tmdbApiKey = (project.findProperty('TMDB_API_KEY')
+        ?: localProps.getProperty('TMDB_API_KEY')
+        ?: System.getenv('TMDB_API_KEY'))?.trim()
+if (!tmdbApiKey) {
+    throw new GradleException(
+            "TMDB_API_KEY is not set. Add 'TMDB_API_KEY=<your key>' to local.properties " +
+            "(copy local.properties.example), pass -PTMDB_API_KEY=<your key>, or export TMDB_API_KEY. " +
+            "Free keys: https://www.themoviedb.org/settings/api")
+}
+
 android {
     compileSdkVersion 30
     defaultConfig {
@@ -18,7 +35,7 @@ android {
             buildConfigField "String", "baseImageUrl", '"https://image.tmdb.org/t/p/original"'
             buildConfigField "String", "baseImageW300Url", '"https://image.tmdb.org/t/p/w300"'
             buildConfigField "String", "baseUrl", '"https://api.themoviedb.org/3/"'
-            buildConfigField "String", "apiKey", '"REDACTED"'
+            buildConfigField "String", "apiKey", "\"${tmdbApiKey}\""
             buildConfigField "String", "movieUrl", '"movie"'
             buildConfigField "String", "tvUrl", '"tv"'
             buildConfigField "String", "popularUrl", '"popular"'
@@ -30,7 +47,7 @@ android {
             buildConfigField "String", "baseImageUrl", '"https://image.tmdb.org/t/p/original"'
             buildConfigField "String", "baseImageW300Url", '"https://image.tmdb.org/t/p/w300"'
             buildConfigField "String", "baseUrl", '"https://api.themoviedb.org/3/"'
-            buildConfigField "String", "apiKey", '"REDACTED"'
+            buildConfigField "String", "apiKey", "\"${tmdbApiKey}\""
             buildConfigField "String", "movieUrl", '"movie"'
             buildConfigField "String", "tvUrl", '"tv"'
             buildConfigField "String", "popularUrl", '"popular"'
@@ -119,4 +136,10 @@ dependencies {
     implementation 'com.eightbitlab:blurview:1.6.6'
 }
 
-apply plugin: 'com.google.gms.google-services'
+// Firebase needs a per-project config file; skip the plugin when it is absent so a
+// clean clone still builds. Copy app/google-services.json.example to app/google-services.json.
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+} else {
+    logger.lifecycle("google-services.json not found - skipping the Firebase plugin.")
+}

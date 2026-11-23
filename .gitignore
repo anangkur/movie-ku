@@ -12,3 +12,14 @@
 /captures
 .externalNativeBuild
 /app/release/app-release.aab
+# signing material and release bundles
+*.jks
+*.keystore
+keystore.properties
+*.aab
+*.apk
+*.p12
+# Firebase config is per-project; see app/google-services.json.example
+app/google-services.json
+# IDE project files are per-machine
+.idea/
