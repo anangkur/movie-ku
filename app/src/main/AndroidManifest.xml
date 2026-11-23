@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.anangkur.movieku">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -28,7 +27,9 @@
         <activity android:name="com.anangkur.movieku.feature.main.MainActivity"/>
         <activity android:name="com.anangkur.movieku.feature.detail.DetailActivity" />
         <activity android:name=".feature.detail.DetailActivityV2"/>
-        <activity android:name=".feature.splash.SplashActivity">
+        <activity
+            android:name=".feature.splash.SplashActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -36,7 +37,9 @@
             </intent-filter>
         </activity>
 
-        <receiver android:name="com.anangkur.movieku.widget.FavouriteWidget">
+        <receiver
+            android:name="com.anangkur.movieku.widget.FavouriteWidget"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -52,6 +55,7 @@
         <service
             android:name="com.anangkur.movieku.notification.MessagingService"
             android:permission="com.google.android.c2dm.permission.SEND"
+            android:exported="false"
             android:stopWithTask="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

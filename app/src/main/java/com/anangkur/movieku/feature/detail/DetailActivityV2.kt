@@ -7,16 +7,16 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.Menu
 import android.view.MenuItem
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.ViewModelProviders
+import androidx.lifecycle.ViewModelProvider
 import coil.ImageLoader
 import coil.imageLoader
 import coil.load
 import coil.loadAny
 import coil.request.ImageRequest
 import coil.size.Scale
-import coil.transform.BlurTransformation
 import com.anangkur.movieku.BuildConfig
 import com.anangkur.movieku.R
 import com.anangkur.movieku.data.ViewModelFactory
@@ -24,6 +24,7 @@ import com.anangkur.movieku.data.model.Result
 import com.anangkur.movieku.databinding.ActivityDetailV2Binding
 import com.anangkur.movieku.feature.notificationSetting.NotificationSettingActivity
 import com.anangkur.movieku.utils.Const
+import com.anangkur.movieku.utils.BlurTransformation
 import com.anangkur.movieku.utils.Utils
 import com.anangkur.movieku.utils.blur
 import com.google.android.material.snackbar.Snackbar
@@ -45,6 +46,13 @@ class DetailActivityV2: AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(ActivityDetailV2Binding.inflate(layoutInflater).also { binding = it }.root)
+        // onBackPressed() is not called for gesture navigation since API 33; the dispatcher is.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                setResult(Const.resultCodeDetail)
+                finish()
+            }
+        })
     }
 
     override fun onStart() {
@@ -70,11 +78,6 @@ class DetailActivityV2: AppCompatActivity() {
         return true
     }
 
-    override fun onBackPressed() {
-        setResult(Const.resultCodeDetail)
-        super.onBackPressed()
-    }
-
     private fun setupToolbar(){
         setSupportActionBar(binding.toolbar)
         supportActionBar?.title = ""
@@ -83,7 +86,7 @@ class DetailActivityV2: AppCompatActivity() {
     }
 
     private fun setupViewModel(){
-        detailViewModel = ViewModelProviders.of(this, ViewModelFactory.getInstance(application)).get(DetailViewModel::class.java)
+        detailViewModel = ViewModelProvider(this, ViewModelFactory.getInstance(application)).get(DetailViewModel::class.java)
         detailViewModel.apply {
             resultLive.observe(this@DetailActivityV2) {
                 result = it
@@ -125,14 +128,14 @@ class DetailActivityV2: AppCompatActivity() {
     private fun setupDataToView(data: Result){
         binding.ivBackground.load("${BuildConfig.baseImageUrl}${data.poster_path}") {
             placeholder(Utils.createCircularProgressDrawable(this@DetailActivityV2))
-            transformations(BlurTransformation(this@DetailActivityV2))
+            transformations(BlurTransformation())
         }
         binding.ivDetail.load("${BuildConfig.baseImageUrl}${data.backdrop_path}") {
             placeholder(Utils.createCircularProgressDrawable(this@DetailActivityV2))
         }
         binding.ivBlur.load("${BuildConfig.baseImageW300Url}${data.poster_path}") {
             placeholder(Utils.createCircularProgressDrawable(this@DetailActivityV2))
-            transformations(BlurTransformation(this@DetailActivityV2))
+            transformations(BlurTransformation())
         }
         binding.tvTitle.text = data.original_title?:data.original_name
         binding.rating.rating = Utils.nomalizeRating(data.vote_average)

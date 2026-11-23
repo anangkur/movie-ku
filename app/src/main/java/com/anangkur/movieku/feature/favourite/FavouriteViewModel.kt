@@ -47,8 +47,8 @@ class FavouriteViewModel(application: Application, private val repository: Repos
                 }
             }
             override fun onFailed(errorMessage: String?) {
-                showErrorGetMovie.value = errorMessage
-                showErrorGetTv.value = errorMessage
+                showErrorGetMovie.value = errorMessage ?: ""
+                showErrorGetTv.value = errorMessage ?: ""
             }
         })
     }

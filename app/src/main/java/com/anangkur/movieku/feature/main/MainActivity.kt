@@ -11,7 +11,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.ViewModelProviders
+import androidx.lifecycle.ViewModelProvider
 import androidx.viewpager.widget.ViewPager
 import com.anangkur.movieku.R
 import com.anangkur.movieku.feature.custom.ImageSliderFragment
@@ -26,10 +26,8 @@ import com.anangkur.movieku.feature.notificationSetting.NotificationSettingActiv
 import com.anangkur.movieku.feature.search.SearchActivity
 import com.anangkur.movieku.utils.Const
 import com.anangkur.movieku.utils.blur
-import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.material.tabs.TabLayout
-import com.google.firebase.iid.FirebaseInstanceId
-import eightbitlab.com.blurview.RenderScriptBlur
+import com.google.firebase.messaging.FirebaseMessaging
 
 class MainActivity : AppCompatActivity(), MainActionListener{
 
@@ -88,7 +86,7 @@ class MainActivity : AppCompatActivity(), MainActionListener{
     }
 
     private fun setupViewModel(){
-        viewModel = ViewModelProviders.of(this, ViewModelFactory.getInstance(application)).get(MainViewModel::class.java)
+        viewModel = ViewModelProvider(this, ViewModelFactory.getInstance(application)).get(MainViewModel::class.java)
 
         viewModel.apply {
             sliderDataLive.observe(this@MainActivity) {
@@ -180,20 +178,19 @@ class MainActivity : AppCompatActivity(), MainActionListener{
     }
 
     private fun generateFirebaseToken(){
-        FirebaseInstanceId.getInstance()
-            .instanceId.addOnCompleteListener(OnCompleteListener { task ->
+        // FirebaseInstanceId was removed in firebase-messaging 25; the token now comes from
+        // FirebaseMessaging and is a Task<String>.
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
             if (!task.isSuccessful) {
-                return@OnCompleteListener
+                return@addOnCompleteListener
             }
-            val token = task.result?.token
-            token?.let {
-                viewModel.saveFirebaseMessagingToken(token)
-                Log.d("generateToken", token)
-            }
-        })
+            val token = task.result
+            viewModel.saveFirebaseMessagingToken(token)
+            Log.d("generateToken", token)
+        }
     }
 
     private fun setupBlurTab() {
-        binding.blurViewTab.blur(viewToBlur = binding.root)
+        binding.blurViewTab.blur(target = binding.blurTarget)
     }
 }

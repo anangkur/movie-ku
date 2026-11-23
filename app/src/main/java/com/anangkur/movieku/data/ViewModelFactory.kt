@@ -13,7 +13,7 @@ import com.anangkur.movieku.feature.search.SearchViewModel
 
 class ViewModelFactory (private val application: Application, private val repository: Repository) : ViewModelProvider.NewInstanceFactory() {
 
-    override fun <T : ViewModel?> create(modelClass: Class<T>) =
+    override fun <T : ViewModel> create(modelClass: Class<T>): T =
             with(modelClass) {
                 when {
                     isAssignableFrom(MainViewModel::class.java) -> MainViewModel(application, repository)

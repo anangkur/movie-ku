@@ -19,7 +19,7 @@ class NotifiationSettingViewModel(application: Application, private val reposito
     fun loadAlarmStateDaily(){
         repository.loadAlarmState(Const.typeAlarmDaily, object: DataSource.PreferencesCallback{
             override fun onSuccess(data: String?) {
-                alarmStateDailyLive.value = data
+                alarmStateDailyLive.value = data ?: ""
             }
         })
     }
@@ -31,7 +31,7 @@ class NotifiationSettingViewModel(application: Application, private val reposito
     fun loadAlarmStateRelease(){
         repository.loadAlarmState(Const.typeAlarmRelease, object: DataSource.PreferencesCallback{
             override fun onSuccess(data: String?) {
-                alarmStateReleaseLive.value = data
+                alarmStateReleaseLive.value = data ?: ""
             }
         })
     }

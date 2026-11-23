@@ -77,7 +77,7 @@ class AlarmReceiver : BroadcastReceiver(){
         calendar.set(Calendar.MINUTE, timeArray[1].toInt())
         calendar.set(Calendar.SECOND, 0)
 
-        val pendingIntent = PendingIntent.getBroadcast(context, notifId, intent, 0)
+        val pendingIntent = PendingIntent.getBroadcast(context, notifId, intent, PendingIntent.FLAG_IMMUTABLE)
 
         alarmManager.setInexactRepeating(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, AlarmManager.INTERVAL_DAY, pendingIntent)
         Toast.makeText(context, context.resources.getString(R.string.message_alarm_activated), Toast.LENGTH_SHORT).show()
@@ -86,7 +86,7 @@ class AlarmReceiver : BroadcastReceiver(){
     fun cancelAlarm(context: Context, type: Int) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, AlarmReceiver::class.java)
-        val pendingIntent = PendingIntent.getBroadcast(context, type, intent, 0)
+        val pendingIntent = PendingIntent.getBroadcast(context, type, intent, PendingIntent.FLAG_IMMUTABLE)
         pendingIntent.cancel()
 
         alarmManager.cancel(pendingIntent)
