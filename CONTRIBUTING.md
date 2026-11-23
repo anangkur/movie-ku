@@ -7,12 +7,26 @@ By participating you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Ways to contribute
 
-- **Report a bug** — open an issue with the bug template. Include the Android version, device, and
-  the exact steps that reproduce it.
-- **Propose a feature** — open an issue with the feature template before writing code, so scope is
-  agreed first.
-- **Send a pull request** — fixes and small improvements are welcome without a prior issue.
-- **Report a vulnerability** — do **not** open a public issue. Follow [SECURITY.md](SECURITY.md).
+Two starting points, plus the security exception:
+
+### Opening an issue
+
+Issues use the templates in `.github/ISSUE_TEMPLATE/`:
+
+- **`bug_report.yml`** — a defect. Include the Android version, the device, and the exact steps that
+  reproduce it; `adb logcat` output for the crash helps.
+- **`feature_request.yml`** — a proposed feature. Open it before writing code, so the scope is agreed
+  first.
+
+### Opening a pull request
+
+Send a pull request against `master` — a fix or small improvement needs no prior issue, a larger
+change is better agreed in an issue first. Branch naming, the commit/PR title rule (Conventional
+Commits) and the checklist below apply; a draft PR early is fine.
+
+### Reporting a vulnerability
+
+Do **not** open a public issue. Follow [SECURITY.md](SECURITY.md).
 
 ## Setup
 
@@ -40,9 +54,12 @@ Two files are machine-specific and are **never committed**:
    TMDB_API_KEY=your-key-here
    ```
 
-   `TMDB_API_KEY` is **required**: the build stops with an explanatory error without it. Get a free
-   key at <https://www.themoviedb.org/settings/api>. It can also be passed as
-   `-PTMDB_API_KEY=…` or exported as the `TMDB_API_KEY` environment variable.
+   `TMDB_API_KEY` is **required**: `app/build.gradle` checks it while the project is configured, so
+   every task fails without it — including `./gradlew tasks` — with an error naming the three places
+   to set it. Get a free key at <https://www.themoviedb.org/settings/api>. It can also be passed as
+   `-PTMDB_API_KEY=…` or exported as the `TMDB_API_KEY` environment variable. The full table of
+   machine-specific files and `BuildConfig` constants is in
+   [README.md → Configuration](README.md#configuration).
 
 2. `app/google-services.json` (gitignored) — your own Firebase project's Android config, only needed
    for push notifications. Copy `app/google-services.json.example` and fill in your project's
@@ -75,6 +92,13 @@ A cold build takes 6–10 minutes and needs a network connection.
   07:00 (daily) and 08:00 (new release) through `AlarmReceiver`.
 - **Empty lists** — check `TMDB_API_KEY` first; a missing or rejected key surfaces as the error state
   in each section, not as an exception.
+- **Push** — send a test message from the Firebase console. Without `app/google-services.json` the
+  Google Services plugin is skipped, `FirebaseMessaging` is not registered, and push silently does
+  nothing — the usual cause of "notifications never arrive".
+- **Without a device** — the JVM tests under `app/src/test/` need no emulator:
+  `./gradlew :app:testDebugUnitTest`. `MainViewModelTest` mocks `Repository` and drives the ViewModel
+  through `InstantTaskExecutorRule`, which is how state logic for a screen is exercised without
+  installing the app.
 
 ## Branching model — trunk-based
 
@@ -119,16 +143,26 @@ Before you request review, confirm:
 
 - [ ] The change is one logical unit and stays inside its stated scope.
 - [ ] Layer boundaries hold: screens talk to a `ViewModel`, a `ViewModel` talks to `Repository`,
-      and only `Repository` decides between `LocalDataSource` and `RemoteDataSource`.
+      and only `Repository` talks to `LocalDataSource` and `RemoteDataSource`.
 - [ ] `./gradlew :app:assembleDebug` and `./gradlew :app:testDebugUnitTest` pass locally.
 - [ ] `./gradlew lint` reports no **errors** (warnings are triaged, not required to be zero).
 - [ ] New code that holds logic has a unit test under `app/src/test/`.
 - [ ] No secrets, `google-services.json`, keystores, or built artifacts are staged
       (`git status` before you commit).
-- [ ] `README.md` is updated if behaviour, setup or configuration changed.
+- [ ] `README.md` and `docs/engineering/architecture.md` are updated if behaviour, setup or
+      configuration changed.
 - [ ] The PR description says what changed and how you verified it.
 
 CI runs `lint`, unit tests and a release build on every pull request; a red CI run is not reviewable.
+A maintainer reviews the diff for scope and layer boundaries and approves before the squash merge.
+
+## Where to read more
+
+- [README.md](README.md) — what the app is, how to install and use it, the configuration table.
+- [docs/engineering/architecture.md](docs/engineering/architecture.md) — layers, package ownership,
+  storage, build variants, known deviations.
+- [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) ·
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [LICENSE](LICENSE).
 
 ## License
 
