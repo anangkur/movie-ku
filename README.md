@@ -9,6 +9,8 @@
   <img src="app/src/main/res/drawable/ic_movie_active_512.png" alt="Movie Ku icon" width="100" height="100">
 </p>
 
+## What it is
+
 Movie Ku is an Android app for browsing **popular, now-playing and top-rated movies** and **TV shows**
 from [The Movie Database (TMDB)](https://www.themoviedb.org/), searching both catalogues, and keeping
 a list of **favourites that works offline**. It also shows a daily reminder and a new-release
@@ -19,9 +21,10 @@ content provider so a separate consumer app can read them.
 
 The project started as the final submission for Dicoding's *Belajar Fundamental Aplikasi Android*
 course and has since been kept as a small, readable reference app: one module, hand-written
-dependency injection, no annotation-processing framework beyond Room, and plain `LiveData` state, so
-every layer stays visible while you read it. It is published in the hope that it is useful as a
-worked example — and as a real app you can install and use.
+dependency injection, no annotation processor beyond Room's KSP, and plain `LiveData` state, so every
+layer stays visible while you read it. It is for two readers: someone who wants a working movie and
+TV browser on their phone, and an Android developer looking for a complete but small app to learn the
+`ViewModel` → `Repository` → data source shape from.
 
 ## Features
 
@@ -58,20 +61,34 @@ worked example — and as a real app you can install and use.
 
 Use the Gradle wrapper (`./gradlew`); do not install Gradle separately.
 
-## Installation
+## How to install
 
-Movie Ku is distributed as source. There is no Play Store listing to install from right now.
+Two routes exist. **Source build** is the one that gives you the current app; the **published
+release** is old and ships an App Bundle, not an installable APK.
+
+### Build from source (recommended)
+
+You need JDK 17, the Android SDK (see [Requirements](#requirements)) and a free TMDB API key
+(<https://www.themoviedb.org/settings/api>) — without the key the build refuses to run, see
+[Configuration](#configuration).
 
 ```bash
 git clone https://github.com/anangkur/movie-ku.git
 cd movie-ku
-cp local.properties.example local.properties   # then fill in the two values below
+cp local.properties.example local.properties   # then fill in sdk.dir and TMDB_API_KEY
 ./gradlew :app:installDebug                    # or open the project in Android Studio and Run
 ```
 
-### Configuration
+### Install a published release
 
-Two values are machine-specific and are **never committed**:
+The [releases page](https://github.com/anangkur/movie-ku/releases) carries `1.1.1`, which predates
+the current toolchain and contains only `app-release.aab` — an Android App Bundle, which a device
+cannot install directly (it needs `bundletool`). There is no signed APK to download and no Play
+Store listing, so building from source is the supported route.
+
+## Configuration
+
+Two files are machine-specific and are **never committed**:
 
 | Key | Where it goes | Required? | What it is |
 |---|---|---|---|
@@ -80,7 +97,9 @@ Two values are machine-specific and are **never committed**:
 | Firebase config | `app/google-services.json` | no | Your own Firebase project's Android config. Copy `app/google-services.json.example` as a starting point. Without the file the Firebase plugin is skipped and the build still succeeds, but push notifications do not work. |
 
 The build reads `TMDB_API_KEY` in this order: `-PTMDB_API_KEY`, `local.properties`, then the
-environment. It is injected into `BuildConfig.apiKey`; it is never hardcoded in source.
+environment. It is injected into `BuildConfig.apiKey`; it is never hardcoded in source. The check
+runs while `app/build.gradle` is configured, so **every** task fails without the key —
+`./gradlew tasks` included — with a message naming the three places to set it.
 
 Endpoints and image hosts are also `BuildConfig` constants defined in `app/build.gradle`:
 
@@ -92,7 +111,7 @@ Endpoints and image hosts are also `BuildConfig` constants defined in `app/build
 | `movieUrl`, `tvUrl` | `movie`, `tv` (path segments) |
 | `popularUrl`, `nowPlayingUrl`, `topRatedUrl`, `onTheAirUrl` | `popular`, `now_playing`, `top_rated`, `on_the_air` |
 
-## Usage
+## How to use
 
 1. Launches straight into the **Movies** tab; switch to **TV shows** with the bottom tabs.
 2. Pull down to refresh a section, tap a poster to open the **detail** screen.
@@ -131,63 +150,52 @@ app/src/main/java/com/anangkur/movieku/
 └── utils/                # Const, Utils, blur helpers, Coil painters, image loading widgets
 ```
 
-### Architecture
+## Architecture
 
-- **Unidirectional, callback-based.** Activities and Fragments hold a `ViewModel`; the ViewModel
-  exposes `LiveData` state (`data`, `showProgress`, `showError`) and calls the repository with a
-  callback. There is no coroutine flow in the UI layer, by design.
-- **One repository, two sources.** `Repository` implements the same `DataSource` interface as
-  `LocalDataSource` (Room + SharedPreferences) and `RemoteDataSource` (Retrofit), and decides which
-  one a call belongs to. ViewModels depend on `Repository` only, which is what makes them unit
-  testable with a mock.
-- **Manual injection.** `Injection` builds the Retrofit client, the OkHttp stack and the data
-  sources; `ViewModelFactory` wires them into ViewModels. No DI framework.
-- **UI.** XML layouts + ViewBinding for every screen, with a small Compose surface (splash screen and
-  the Coil-based image loading widgets in `utils/imageloading/`).
-- **Storage.** Room stores favourites (`ResultDatabase`, version 1), SharedPreferences stores the
-  language, alarm state and FCM token.
-- **Build variants.** `debug` adds Chucker and OkHttp body logging; `release` uses the Chucker no-op
-  artifact so no traffic recorder ships.
+Requests flow one way: Activity/Fragment → `ViewModel` (holds `LiveData` state and calls back) →
+`Repository` → `LocalDataSource` (Room + SharedPreferences) or `RemoteDataSource` (Retrofit →
+TMDB). `Repository` implements the same `DataSource` interface as its two sources and forwards each
+call to exactly one of them; ViewModels depend on `Repository` alone, which is what makes them
+mockable in JVM tests. `Injection` and `ViewModelFactory` wire the graph by hand — no DI framework.
 
-## Local setup and build
+Layer-by-layer detail, storage, build variants and the known deviations are in
+[docs/engineering/architecture.md](docs/engineering/architecture.md).
 
-```bash
-cp local.properties.example local.properties     # set sdk.dir and TMDB_API_KEY
-./gradlew :app:assembleDebug                     # debug APK
-./gradlew :app:installDebug                      # install on a connected device/emulator
-./gradlew :app:testDebugUnitTest                 # JVM unit tests
-./gradlew lint                                   # Android lint — must report 0 errors
-./gradlew :app:assembleRelease                   # release build (unsigned; no keystore required)
-```
+## Local setup
 
-A cold build takes about 6–10 minutes (it downloads Gradle, AGP and the dependency graph) and needs a
-network connection; later builds are much faster. Lint is a separate task — `assembleDebug` does not
-run it.
+A fresh clone needs three things, all documented above: the toolchain in
+[Requirements](#requirements), the clone-and-run block in [How to install](#how-to-install), and the
+files in [Configuration](#configuration) — `local.properties` with `sdk.dir` and `TMDB_API_KEY`, plus
+`app/google-services.json` only if you want push. Nothing else is required: the wrapper fetches Gradle
+and the dependency graph itself.
 
-## Debugging
+The rest — unit tests, lint, the release build, cold-build timings and the per-file setup detail —
+is in [CONTRIBUTING.md → Setup](CONTRIBUTING.md#setup) and
+[CONTRIBUTING.md → Build and test](CONTRIBUTING.md#build-and-test).
 
-- **Logcat** — filter to the app process:
-  `adb logcat --pid=$(adb shell pidof -s com.anangkur.movieku)`.
-- **Network** — open the Chucker notification in a debug build to inspect every request and response,
-  including the TMDB calls and their payloads. Release builds have no recorder.
-- **Layouts** — every screen is XML + ViewBinding; use Android Studio's Layout Inspector. The splash
-  screen and the image-loading widgets are Compose, so use the Compose inspector there.
-- **Database** — favourites live in the Room database `DATABASE_RESULT`; use App Inspection →
-  Database Inspector against a debug build.
-- **Reminders** — `adb shell dumpsys alarm | grep com.anangkur.movieku` shows the scheduled alarms;
-  the daily alarm is 07:00 and the new-release alarm 08:00.
-- **Push** — send a test message from the Firebase console. Without `app/google-services.json` the
-  Google Services plugin is skipped, `FirebaseMessaging` is not registered, and push silently does
-  nothing — that is the usual cause of "notifications never arrive".
-- **Empty lists** — an invalid or unset `TMDB_API_KEY` shows the error state in each section; check
-  the key before chasing the network layer.
+## How to debug
 
-## Contributing
+Four techniques cover almost everything in this app: read the device log for the running process;
+open the Chucker notification in a **debug** build to inspect every TMDB request and response (release
+builds ship the Chucker no-op artifact, so nothing is recorded there); check `TMDB_API_KEY` first when
+a section renders its error state, since a rejected key looks like an empty list and not an exception;
+and exercise a screen's state logic on the JVM through the `ViewModel` tests under `app/src/test/`,
+which mock the `Repository` and need no device.
 
-Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it covers the
-setup, the trunk-based branching model (branch from `master`, short-lived branches, squash merge),
-the Conventional Commits convention for commit and PR titles, and the review checklist. Bug reports
-and feature requests have templates under `.github/ISSUE_TEMPLATE/`.
+The commands, plus Layout Inspector, the Room Database Inspector, the alarm dump and the Firebase push
+check, are in [CONTRIBUTING.md → Debugging](CONTRIBUTING.md#debugging).
+
+## How to contribute
+
+- **Create an issue** — bug reports and feature requests have templates in
+  `.github/ISSUE_TEMPLATE/` (`bug_report.yml`, `feature_request.yml`). Report vulnerabilities
+  privately instead, per [SECURITY.md](SECURITY.md).
+- **Create a pull request** — open it against `master` with the change and say how you verified it.
+- **Branching is trunk-based** — `master` is the trunk and always builds; branches are short-lived,
+  rebased on `master` instead of merged back, and deleted after the squash merge.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) carries the detail: setup, build, test and debug steps, the
+Conventional Commits rule for commit and PR titles, and the pull request checklist.
 
 ## Security
 
