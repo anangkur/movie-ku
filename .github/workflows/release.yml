@@ -6,7 +6,7 @@ on:
       - '*'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: release-${{ github.ref }}
@@ -111,6 +111,19 @@ jobs:
           path: app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
+
+      - name: Attach signed AAB to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          BUNDLE="app/build/outputs/bundle/release/app-release.aab"
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$BUNDLE" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$BUNDLE" --repo "$GITHUB_REPOSITORY" \
+              --title "$RELEASE_TAG" --generate-notes --verify-tag
+          fi
 
       - name: Upload to Play Store (internal track)
         if: steps.preflight.outputs.can_upload == 'true'
