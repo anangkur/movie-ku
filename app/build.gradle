@@ -21,6 +21,11 @@ if (!tmdbApiKey) {
             "Free keys: https://www.themoviedb.org/settings/api")
 }
 
+// Release workflow passes -PreleaseVersionCode/-PreleaseVersionName derived from the tag.
+// Local builds keep the current published version.
+def releaseVersionCode = (project.findProperty('releaseVersionCode') ?: 111).toString().toInteger()
+def releaseVersionName = (project.findProperty('releaseVersionName') ?: '1.1.1').toString()
+
 android {
     namespace 'com.anangkur.movieku'
     // Android 17 (API 37); the Compose libraries in the BOM below need 37.1+, so pin the
@@ -33,8 +38,8 @@ android {
         // firebase-messaging 26 requires API 24; 21 is no longer resolvable.
         minSdk 24
         targetSdk 37
-        versionCode 111
-        versionName "1.1.1"
+        versionCode releaseVersionCode
+        versionName releaseVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
