@@ -123,7 +123,7 @@ dependencies {
     testImplementation 'androidx.arch.core:core-testing:2.2.0'
 
     // Firebase (versions come from the BOM)
-    implementation platform('com.google.firebase:firebase-bom:35.2.0')
+    implementation platform('com.google.firebase:firebase-bom:35.3.0')
     implementation 'com.google.firebase:firebase-messaging'
 
     // compose
